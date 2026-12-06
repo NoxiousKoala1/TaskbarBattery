@@ -100,6 +100,8 @@ AtkBatteryBar/
 
 ## License, Credits & Disclaimer
 
-- **Inspiration & Origin**: The concept of this project originates from the taskbar battery display feature in the official **ATK HUB**. The core idea and device communication workflow were extracted and independently re-implemented/modified in native .NET WPF (with additions such as free drag-to-move positioning, position lock, one-click ATK HUB launch, and original icons).
-- **License**: Licensed under the **[GNU General Public License v3.0 (GPL-3.0)](LICENSE)**.
-- **Disclaimer**: This is an independent community open-source utility and is not affiliated with or endorsed by ATK / VXE / VGN. All source code and visual assets in `Assets/` and `docs/` are original works.
+- **Inspiration & Origin**: The concept of this project is inspired by the taskbar battery display feature in the official **ATK HUB**. Built on standard hardware HID protocols, it is **independently implemented from scratch** in native .NET WPF (with additions such as free drag-to-move positioning, position lock, and one-click ATK HUB launch). This repository contains no source code or binaries from the official client.
+- **License**: All source code in this repository and the original icons in `Assets/` and `docs/logo.png` are licensed under the **[GNU General Public License v3.0 (GPL-3.0)](LICENSE)**.
+- **Copyright & Disclaimer**:
+  - This is an independent community open-source utility and is not affiliated with or endorsed by ATK / VXE / VGN.
+  - Device product thumbnails shown in `docs/screenshot.png` or loaded on demand on the user's machine at runtime remain the copyright and trademarks of their respective hardware manufacturers. This repository does not store or redistribute any official product image assets.
