@@ -98,8 +98,8 @@ AtkBatteryBar/
 └── App.xaml(.cs)            # Single-instance mutex & --check CLI mode
 ```
 
-## License & Disclaimer
+## License, Credits & Disclaimer
 
-- Licensed under the **[GNU General Public License v3.0 (GPL-3.0)](LICENSE)**.
-- This is an independent community open-source utility and is not affiliated with or endorsed by ATK / VXE / VGN.
-- All source code and visual assets in `Assets/` and `docs/` are original works.
+- **Inspiration & Origin**: The concept of this project originates from the taskbar battery display feature in the official **ATK HUB**. The core idea and device communication workflow were extracted and independently re-implemented/modified in native .NET WPF (with additions such as free drag-to-move positioning, position lock, one-click ATK HUB launch, and original icons).
+- **License**: Licensed under the **[GNU General Public License v3.0 (GPL-3.0)](LICENSE)**.
+- **Disclaimer**: This is an independent community open-source utility and is not affiliated with or endorsed by ATK / VXE / VGN. All source code and visual assets in `Assets/` and `docs/` are original works.
