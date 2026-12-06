@@ -6,15 +6,15 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using AtkBatteryBar.Models;
-using AtkBatteryBar.Services;
+using TaskbarBattery.Models;
+using TaskbarBattery.Services;
 using Microsoft.Win32;
 using WinForms = System.Windows.Forms;
 using MediaColor = System.Windows.Media.Color;
 using MediaBrush = System.Windows.Media.Brush;
 using MediaBrushes = System.Windows.Media.Brushes;
 
-namespace AtkBatteryBar;
+namespace TaskbarBattery;
 
 public partial class MainWindow : Window
 {
@@ -236,7 +236,7 @@ public partial class MainWindow : Window
         _trayIcon = new WinForms.NotifyIcon
         {
             Icon = icon ?? System.Drawing.SystemIcons.Application,
-            Text = "ATK 电量显示 - 读取中...",
+            Text = "TaskbarBattery - 读取中...",
             Visible = true
         };
 
@@ -354,7 +354,7 @@ public partial class MainWindow : Window
     {
         if (!AtkHubLauncher.LaunchOrActivate(out string msg))
         {
-            _trayIcon?.ShowBalloonTip(3500, "AtkBatteryBar", msg, WinForms.ToolTipIcon.Warning);
+            _trayIcon?.ShowBalloonTip(3500, "TaskbarBattery", msg, WinForms.ToolTipIcon.Warning);
         }
     }
 
@@ -379,7 +379,7 @@ public partial class MainWindow : Window
         {
             _settings.AtkHubExePath = dlg.FileName;
             AppSettingsService.Save(_settings);
-            _trayIcon?.ShowBalloonTip(2500, "AtkBatteryBar", $"已保存 ATK HUB 路径：{dlg.FileName}", WinForms.ToolTipIcon.Info);
+            _trayIcon?.ShowBalloonTip(2500, "TaskbarBattery", $"已保存 ATK HUB 路径：{dlg.FileName}", WinForms.ToolTipIcon.Info);
         }
     }
 
@@ -532,7 +532,7 @@ public partial class MainWindow : Window
 
         if (_devices.Count == 0)
         {
-            _trayIcon.Text = "ATK 电量显示 - 未检测到设备";
+            _trayIcon.Text = "TaskbarBattery - 未检测到设备";
         }
         else
         {
@@ -543,7 +543,7 @@ public partial class MainWindow : Window
                 if (d.IsCharging && !d.IsSleeping) val += "⚡";
                 return $"{tag} {val}";
             }));
-            string full = $"ATK 电量: {summary}";
+            string full = $"电量: {summary}";
             _trayIcon.Text = full.Length > 63 ? full[..63] : full;
         }
 

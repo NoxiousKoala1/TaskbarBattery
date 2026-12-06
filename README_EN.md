@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="docs/logo.png" alt="AtkBatteryBar Logo" width="84" height="84" />
-  <h1>AtkBatteryBar</h1>
-  <p><strong>Lightweight, standalone Windows taskbar battery indicator for wireless mice &amp; keyboards</strong><br/>Built for ATK / VXE / VGN wireless peripherals — no background HUB required</p>
+  <img src="docs/logo.png" alt="TaskbarBattery Logo" width="84" height="84" />
+  <h1>TaskbarBattery</h1>
+  <p><strong>Lightweight, standalone Windows taskbar battery indicator for wireless mice &amp; keyboards</strong><br/>Compatible with ATK / VXE / VGN wireless peripherals — no background HUB required</p>
 
   <p>
     <a href="README.md">简体中文</a> | <strong>English</strong>
@@ -11,8 +11,8 @@
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square&logo=windows" alt="Windows" />
     <img src="https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=flat-square&logo=dotnet" alt=".NET 10" />
     <img src="https://img.shields.io/badge/License-GPL%20v3-10B981?style=flat-square" alt="GPL v3" />
-    <a href="https://github.com/NoxiousKoala1/AtkBatteryBar/actions/workflows/build.yml">
-      <img src="https://github.com/NoxiousKoala1/AtkBatteryBar/actions/workflows/build.yml/badge.svg" alt="Build Status" />
+    <a href="https://github.com/NoxiousKoala1/TaskbarBattery/actions/workflows/build.yml">
+      <img src="https://github.com/NoxiousKoala1/TaskbarBattery/actions/workflows/build.yml/badge.svg" alt="Build Status" />
     </a>
   </p>
 </div>
@@ -22,10 +22,10 @@
 ## Preview
 
 <div align="center">
-  <img src="docs/screenshot.png" alt="AtkBatteryBar Live Taskbar Screenshot" width="270" />
+  <img src="docs/screenshot.png" alt="TaskbarBattery Live Taskbar Screenshot" width="270" />
 </div>
 
-> Actual Windows taskbar screenshot (mouse charging `⚡ 90%`, keyboard `69%`). AtkBatteryBar automatically identifies connected devices and fetches matching product images, falling back to built-in original icons when offline or for unknown models.
+> Actual Windows taskbar screenshot (mouse charging `⚡ 90%`, keyboard `69%`). TaskbarBattery automatically identifies connected devices and fetches matching product images, falling back to built-in original icons when offline or for unknown models.
 
 ## Features
 
@@ -54,15 +54,15 @@
 
 ### Build from Source
 ```powershell
-git clone https://github.com/NoxiousKoala1/AtkBatteryBar.git
-cd AtkBatteryBar
-dotnet build AtkBatteryBar.csproj -c Release
+git clone https://github.com/NoxiousKoala1/TaskbarBattery.git
+cd TaskbarBattery
+dotnet build TaskbarBattery.csproj -c Release
 ```
-Run `bin/Release/net10.0-windows/AtkBatteryBar.exe`.
+Run `bin/Release/net10.0-windows/TaskbarBattery.exe`.
 
 ### CLI Diagnostic Check
 ```powershell
-.\bin\Release\net10.0-windows\AtkBatteryBar.exe --check
+.\bin\Release\net10.0-windows\TaskbarBattery.exe --check
 ```
 Example output:
 ```text
@@ -83,7 +83,7 @@ ATK HUB: D:\A\Tools\HUB\ATK HUB\ATK HUB.exe
 ## Project Structure
 
 ```text
-AtkBatteryBar/
+TaskbarBattery/
 ├── Assets/                  # Original multi-resolution app icon & fallback device icons
 ├── Models/
 │   └── DeviceBatteryInfo.cs # Device battery & model state

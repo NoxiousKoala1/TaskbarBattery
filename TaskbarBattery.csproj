@@ -8,10 +8,10 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <AssemblyName>AtkBatteryBar</AssemblyName>
-    <RootNamespace>AtkBatteryBar</RootNamespace>
+    <AssemblyName>TaskbarBattery</AssemblyName>
+    <RootNamespace>TaskbarBattery</RootNamespace>
     <Version>1.0.0</Version>
-    <Authors>AtkBatteryBar</Authors>
+    <Authors>TaskbarBattery</Authors>
     <Description>Standalone lightweight taskbar battery display for ATK / VXE / VGN mice and keyboards</Description>
   </PropertyGroup>
 

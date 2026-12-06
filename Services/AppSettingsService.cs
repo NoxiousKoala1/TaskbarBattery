@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text.Json;
 
-namespace AtkBatteryBar.Services;
+namespace TaskbarBattery.Services;
 
 public sealed class AppSettings
 {
@@ -16,7 +16,7 @@ public static class AppSettingsService
 {
     private static readonly string SettingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "AtkBatteryBar",
+        "TaskbarBattery",
         "settings.json");
 
     public static AppSettings Load()

@@ -3,7 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-namespace AtkBatteryBar.Services;
+namespace TaskbarBattery.Services;
 
 public static class AtkHubLauncher
 {

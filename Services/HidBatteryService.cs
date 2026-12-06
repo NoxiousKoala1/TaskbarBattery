@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
 using System.Text;
-using AtkBatteryBar.Models;
+using TaskbarBattery.Models;
 
-namespace AtkBatteryBar.Services;
+namespace TaskbarBattery.Services;
 
 public sealed class HidBatteryService
 {

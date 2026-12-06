@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="docs/logo.png" alt="AtkBatteryBar Logo" width="84" height="84" />
-  <h1>AtkBatteryBar</h1>
-  <p><strong>轻量、独立的 Windows 任务栏无线键鼠电量显示工具</strong><br/>专为 ATK / VXE / VGN 无线鼠标与键盘打造，无需后台常驻官方 HUB</p>
+  <img src="docs/logo.png" alt="TaskbarBattery Logo" width="84" height="84" />
+  <h1>TaskbarBattery</h1>
+  <p><strong>轻量、独立的 Windows 任务栏无线键鼠电量显示工具</strong><br/>兼容 ATK / VXE / VGN 等无线鼠标与键盘，无需后台常驻官方 HUB</p>
 
   <p>
     <strong>简体中文</strong> | <a href="README_EN.md">English</a>
@@ -11,8 +11,8 @@
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square&logo=windows" alt="Windows" />
     <img src="https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=flat-square&logo=dotnet" alt=".NET 10" />
     <img src="https://img.shields.io/badge/License-GPL%20v3-10B981?style=flat-square" alt="GPL v3" />
-    <a href="https://github.com/NoxiousKoala1/AtkBatteryBar/actions/workflows/build.yml">
-      <img src="https://github.com/NoxiousKoala1/AtkBatteryBar/actions/workflows/build.yml/badge.svg" alt="Build Status" />
+    <a href="https://github.com/NoxiousKoala1/TaskbarBattery/actions/workflows/build.yml">
+      <img src="https://github.com/NoxiousKoala1/TaskbarBattery/actions/workflows/build.yml/badge.svg" alt="Build Status" />
     </a>
   </p>
 </div>
@@ -22,7 +22,7 @@
 ## 效果预览
 
 <div align="center">
-  <img src="docs/screenshot.png" alt="AtkBatteryBar 实际运行截图" width="270" />
+  <img src="docs/screenshot.png" alt="TaskbarBattery 实际运行截图" width="270" />
 </div>
 
 > 上图为 Windows 任务栏实际运行截图（鼠标充电中 `⚡ 90%`、键盘 `69%`）；程序会自动识别型号并拉取对应设备图片，离线或未知型号时自动回退至内置原创图标。
@@ -54,15 +54,15 @@
 
 ### 从源码编译
 ```powershell
-git clone https://github.com/NoxiousKoala1/AtkBatteryBar.git
-cd AtkBatteryBar
-dotnet build AtkBatteryBar.csproj -c Release
+git clone https://github.com/NoxiousKoala1/TaskbarBattery.git
+cd TaskbarBattery
+dotnet build TaskbarBattery.csproj -c Release
 ```
-编译产物位于 `bin/Release/net10.0-windows/AtkBatteryBar.exe`，双击即可运行。
+编译产物位于 `bin/Release/net10.0-windows/TaskbarBattery.exe`，双击即可运行。
 
 ### 命令行快速检测设备
 ```powershell
-.\bin\Release\net10.0-windows\AtkBatteryBar.exe --check
+.\bin\Release\net10.0-windows\TaskbarBattery.exe --check
 ```
 示例输出：
 ```text
@@ -87,7 +87,7 @@ ATK HUB: D:\A\Tools\HUB\ATK HUB\ATK HUB.exe
 ## 目录结构
 
 ```text
-AtkBatteryBar/
+TaskbarBattery/
 ├── Assets/                  # 原创多分辨率应用图标与默认键鼠图标
 ├── Models/
 │   └── DeviceBatteryInfo.cs # 设备电量与型号状态模型

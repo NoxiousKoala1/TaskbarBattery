@@ -3,9 +3,9 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using AtkBatteryBar.Models;
+using TaskbarBattery.Models;
 
-namespace AtkBatteryBar.Services;
+namespace TaskbarBattery.Services;
 
 public sealed class DeviceImageService
 {
@@ -16,7 +16,7 @@ public sealed class DeviceImageService
 
     private static readonly string CacheDir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "AtkBatteryBar",
+        "TaskbarBattery",
         "image-cache");
 
     private static readonly string AtkHubCacheDir = Path.Combine(
@@ -55,7 +55,7 @@ public sealed class DeviceImageService
 
     static DeviceImageService()
     {
-        Http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AtkBatteryBar/1.0");
+        Http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) TaskbarBattery/1.0");
     }
 
     public DeviceImageService()
@@ -106,7 +106,7 @@ public sealed class DeviceImageService
             return hubBmp;
         }
 
-        // Tier 3: Local downloaded CDN cache (%LOCALAPPDATA%\AtkBatteryBar\image-cache\)
+        // Tier 3: Local downloaded CDN cache (%LOCALAPPDATA%\TaskbarBattery\image-cache\)
         string localCachePath = GetLocalCachePath(key);
         if (File.Exists(localCachePath) && TryLoadFileBitmap(localCachePath) is { } dlBmp)
         {

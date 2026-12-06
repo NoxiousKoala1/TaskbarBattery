@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace AtkBatteryBar;
+namespace TaskbarBattery;
 
 public partial class App : System.Windows.Application
 {
@@ -32,7 +32,7 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        _singleInstanceMutex = new Mutex(true, @"Local\AtkBatteryBar_SingleInstance", out bool createdNew);
+        _singleInstanceMutex = new Mutex(true, @"Local\TaskbarBattery_SingleInstance", out bool createdNew);
         if (!createdNew)
         {
             Shutdown();

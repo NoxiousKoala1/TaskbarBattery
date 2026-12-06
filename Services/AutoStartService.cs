@@ -1,12 +1,12 @@
 using System.Diagnostics;
 using Microsoft.Win32;
 
-namespace AtkBatteryBar.Services;
+namespace TaskbarBattery.Services;
 
 public static class AutoStartService
 {
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string AppName = "AtkBatteryBar";
+    private const string AppName = "TaskbarBattery";
 
     public static bool IsEnabled()
     {

@@ -1,4 +1,4 @@
-namespace AtkBatteryBar.Models;
+namespace TaskbarBattery.Models;
 
 public enum DeviceKind
 {
