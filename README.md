@@ -22,7 +22,7 @@
 ## 效果预览
 
 <div align="center">
-  <img src="docs/preview.png" alt="AtkBatteryBar 实际运行截图" width="270" />
+  <img src="docs/screenshot.png" alt="AtkBatteryBar 实际运行截图" width="270" />
 </div>
 
 > 上图为 Windows 任务栏实际运行截图（鼠标充电中 `⚡ 90%`、键盘 `69%`）；程序会自动识别型号并拉取对应设备图片，离线或未知型号时自动回退至内置原创图标。

@@ -22,7 +22,7 @@
 ## Preview
 
 <div align="center">
-  <img src="docs/preview.png" alt="AtkBatteryBar Live Taskbar Screenshot" width="270" />
+  <img src="docs/screenshot.png" alt="AtkBatteryBar Live Taskbar Screenshot" width="270" />
 </div>
 
 > Actual Windows taskbar screenshot (mouse charging `⚡ 90%`, keyboard `69%`). AtkBatteryBar automatically identifies connected devices and fetches matching product images, falling back to built-in original icons when offline or for unknown models.
