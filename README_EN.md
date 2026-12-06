@@ -48,11 +48,12 @@
 
 ## Getting Started
 
-### Requirements
-- Windows 10 / 11 (x64)
-- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (.NET 10 SDK required to build from source)
+### Download (Recommended)
+Grab the latest release from the [Releases page](https://github.com/NoxiousKoala1/TaskbarBattery/releases/latest):
+- **`*-win-x64-standalone.zip`**: Self-contained single-file build — extract and run `TaskbarBattery.exe` directly with no runtime required.
+- **`*-win-x64.zip`**: Lightweight build (requires [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)).
 
-### Build from Source
+### Build from Source (requires .NET 10 SDK)
 ```powershell
 git clone https://github.com/NoxiousKoala1/TaskbarBattery.git
 cd TaskbarBattery

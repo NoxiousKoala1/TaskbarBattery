@@ -48,11 +48,12 @@
 
 ## 快速开始
 
-### 环境要求
-- Windows 10 / 11 (x64)
-- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)（自行编译需要 .NET 10 SDK）
+### 直接下载（推荐）
+前往 [Releases 页面](https://github.com/NoxiousKoala1/TaskbarBattery/releases/latest) 下载最新版本：
+- **`*-win-x64-standalone.zip`**：独立免环境版，解压后双击 `TaskbarBattery.exe` 即可运行。
+- **`*-win-x64.zip`**：极简轻量版（需本机安装 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)）。
 
-### 从源码编译
+### 从源码编译（需要 .NET 10 SDK）
 ```powershell
 git clone https://github.com/NoxiousKoala1/TaskbarBattery.git
 cd TaskbarBattery

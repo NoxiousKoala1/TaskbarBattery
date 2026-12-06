@@ -1,11 +1,15 @@
-name: Build TaskbarBattery
+name: Build & Release TaskbarBattery
 
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -20,12 +24,55 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Build (Release)
-        run: dotnet build TaskbarBattery.csproj -c Release
+      - name: Publish Framework-Dependent (win-x64)
+        run: |
+          dotnet publish TaskbarBattery.csproj -c Release -r win-x64 --self-contained false `
+            -p:PublishSingleFile=true -p:DebugType=none -p:DebugSymbols=false `
+            -o publish/framework-dependent
+
+      - name: Publish Self-Contained Standalone (win-x64)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          dotnet publish TaskbarBattery.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=none -p:DebugSymbols=false `
+            -o publish/standalone
+
+      - name: Package ZIPs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $ver = if ($env:GITHUB_REF_NAME -like 'v*') { $env:GITHUB_REF_NAME } else { 'dev' }
+          Compress-Archive -Path publish/framework-dependent/* -DestinationPath "dist/TaskbarBattery-$ver-win-x64.zip" -Force
+          if (Test-Path publish/standalone) {
+            Compress-Archive -Path publish/standalone/* -DestinationPath "dist/TaskbarBattery-$ver-win-x64-standalone.zip" -Force
+          }
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: TaskbarBattery-win-x64
-          path: bin/Release/net10.0-windows/
+          path: dist/*.zip
           retention-days: 30
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          name: "TaskbarBattery ${{ github.ref_name }}"
+          body: |
+            ## TaskbarBattery ${{ github.ref_name }}
+
+            ### 下载说明 / Downloads
+            - **`TaskbarBattery-${{ github.ref_name }}-win-x64-standalone.zip`**（推荐 / Recommended）：独立单文件版，内置运行时，解压双击 `TaskbarBattery.exe` 即可运行，无需额外安装 .NET。
+            - **`TaskbarBattery-${{ github.ref_name }}-win-x64.zip`**：极简轻量版（体积更小，需本机已安装 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)）。
+
+            ### 主要特性 / Highlights
+            - 原生 .NET 10 WPF + Win32 HID 直连读取电量，无需 ATK HUB 后台常驻
+            - 自动识别无线鼠标/键盘型号并拉取对应设备图标，支持自定义 `icons/`
+            - 任务栏无缝嵌入、深浅色主题自适应、全屏自动隐藏
+            - 按住左键自由拖动定位（靠近任务栏自动磁吸对齐）+ 位置锁定与记忆
+            - 轻点电量条直接唤起 ATK HUB
+          files: |
+            dist/*.zip
