@@ -22,10 +22,10 @@
 ## 效果预览
 
 <div align="center">
-  <img src="docs/preview.png" alt="AtkBatteryBar Preview" width="840" />
+  <img src="docs/preview.png" alt="AtkBatteryBar 实际运行截图" width="270" />
 </div>
 
-> 实际运行时会自动识别已连接的鼠标/键盘型号并拉取对应设备图片；离线或未知型号时自动回退至上方原创矢量图标。
+> 上图为 Windows 任务栏实际运行截图（鼠标充电中 `⚡ 90%`、键盘 `69%`）；程序会自动识别型号并拉取对应设备图片，离线或未知型号时自动回退至内置原创图标。
 
 ## 核心特性
 

@@ -22,10 +22,10 @@
 ## Preview
 
 <div align="center">
-  <img src="docs/preview.png" alt="AtkBatteryBar Preview" width="840" />
+  <img src="docs/preview.png" alt="AtkBatteryBar Live Taskbar Screenshot" width="270" />
 </div>
 
-> At runtime, AtkBatteryBar automatically identifies connected mouse/keyboard models and fetches their matching product images, gracefully falling back to the original vector icons above when offline or for unknown models.
+> Actual Windows taskbar screenshot (mouse charging `⚡ 90%`, keyboard `69%`). AtkBatteryBar automatically identifies connected devices and fetches matching product images, falling back to built-in original icons when offline or for unknown models.
 
 ## Features
 
