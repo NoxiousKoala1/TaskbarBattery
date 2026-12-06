@@ -8,9 +8,9 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square&logo=windows" alt="Windows" />
-    <img src="https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=flat-square&logo=dotnet" alt=".NET 10" />
-    <img src="https://img.shields.io/badge/License-GPL%20v3-10B981?style=flat-square" alt="GPL v3" />
+    <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat&logo=windows" alt="Windows" />
+    <img src="https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=flat&logo=dotnet" alt=".NET 10" />
+    <img src="https://img.shields.io/badge/License-GPL%20v3-10B981?style=flat" alt="GPL v3" />
     <a href="https://github.com/NoxiousKoala1/TaskbarBattery/actions/workflows/build.yml">
       <img src="https://github.com/NoxiousKoala1/TaskbarBattery/actions/workflows/build.yml/badge.svg" alt="Build Status" />
     </a>
