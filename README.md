@@ -29,7 +29,7 @@
 
 ## 核心特性
 
-- **完全独立、超低占用**：基于 .NET 10 WPF 与 Windows 原生 HID API（`hid.dll` / `setupapi.dll`），不依赖 Electron 或官方 ATK HUB 后台进程。
+- **完全独立、超低占用**：基于 .NET 10 WPF 与 Windows 原生 Win32 / HID API（`hid.dll` / `setupapi.dll` / `Shell_NotifyIconW`），无 Electron 与 WinForms 依赖，无需后台常驻官方 ATK HUB。
 - **自动识别型号与拉取设备图**：
   - 鼠标通过 Compx HID 协议（`OP 0x03`）读取硬件 `CID/MID` 识别具体型号；键盘通过 USB 产品名识别型号。
   - 按优先级自动加载图片：用户自定义 `icons/` → 本机 ATK HUB 配色缓存 → 官方 CDN 自动下载并缓存 → 原创内置图标。
@@ -96,10 +96,11 @@ TaskbarBattery/
 │   ├── HidBatteryService.cs # 原生 Win32 HID 枚举、型号识别与电量查询
 │   ├── DeviceImageService.cs# 自动图片匹配、CDN 拉取与本地缓存
 │   ├── TaskbarLocator.cs    # 任务栏几何定位、深浅色与全屏检测
+│   ├── TrayIconService.cs   # 原生 Win32 系统托盘图标与右键菜单（无 WinForms 依赖）
 │   ├── AtkHubLauncher.cs    # 注册表探测与唤起 ATK HUB
 │   ├── AppSettingsService.cs# 位置与路径配置持久化
 │   └── AutoStartService.cs  # Windows 开机自启管理
-├── MainWindow.xaml(.cs)     # 任务栏悬浮界面、自由拖动与托盘菜单
+├── MainWindow.xaml(.cs)     # 任务栏悬浮界面与自由拖动交互
 └── App.xaml(.cs)            # 单实例互斥锁与 --check 命令行入口
 ```
 

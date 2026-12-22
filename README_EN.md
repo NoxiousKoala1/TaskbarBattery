@@ -29,7 +29,7 @@
 
 ## Features
 
-- **Standalone & Ultra-Lightweight**: Built natively with .NET 10 WPF and Windows HID APIs (`hid.dll` / `setupapi.dll`) — zero Electron overhead and no need to keep ATK HUB running in the background.
+- **Standalone & Ultra-Lightweight**: Built natively with .NET 10 WPF and Windows Win32 / HID APIs (`hid.dll` / `setupapi.dll` / `Shell_NotifyIconW`) — zero Electron or WinForms overhead, and no need to keep ATK HUB running in the background.
 - **Auto Model Identification & Image Fetching**:
   - Identifies wireless mouse models via Compx HID `OP 0x03` (`CID/MID`) and keyboards via USB product descriptors.
   - Multi-tier icon resolution: user custom `icons/` → local ATK HUB colorway cache → automatic official CDN fetch & local cache → original built-in vector icons.
@@ -92,10 +92,11 @@ TaskbarBattery/
 │   ├── HidBatteryService.cs # Native Win32 HID enumeration, model ID & battery polling
 │   ├── DeviceImageService.cs# Automatic image matching, CDN download & caching
 │   ├── TaskbarLocator.cs    # Taskbar geometry, light/dark theme & fullscreen detection
+│   ├── TrayIconService.cs   # Native Win32 tray icon & popup menu (no WinForms dependency)
 │   ├── AtkHubLauncher.cs    # Registry auto-discovery & ATK HUB launcher
 │   ├── AppSettingsService.cs# Persistent position & path settings
 │   └── AutoStartService.cs  # Windows startup registry management
-├── MainWindow.xaml(.cs)     # Taskbar overlay UI, drag-to-move & tray menu
+├── MainWindow.xaml(.cs)     # Taskbar overlay UI & drag-to-move interaction
 └── App.xaml(.cs)            # Single-instance mutex & --check CLI mode
 ```
 
