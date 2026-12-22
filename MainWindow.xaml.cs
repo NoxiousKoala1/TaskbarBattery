@@ -9,7 +9,6 @@ using System.Windows.Threading;
 using TaskbarBattery.Models;
 using TaskbarBattery.Services;
 using Microsoft.Win32;
-using WinForms = System.Windows.Forms;
 using MediaColor = System.Windows.Media.Color;
 using MediaBrush = System.Windows.Media.Brush;
 using MediaBrushes = System.Windows.Media.Brushes;
@@ -28,10 +27,7 @@ public partial class MainWindow : Window
     private readonly DeviceImageService _imageService = new();
     private readonly DispatcherTimer _pollTimer;
     private readonly DispatcherTimer _positionTimer;
-    private WinForms.NotifyIcon? _trayIcon;
-    private WinForms.ToolStripMenuItem? _toggleTaskbarItem;
-    private WinForms.ToolStripMenuItem? _lockPosItem;
-    private WinForms.ToolStripMenuItem? _autoStartItem;
+    private TrayIconService? _trayIcon;
 
     private IReadOnlyList<DeviceBatteryInfo> _devices = Array.Empty<DeviceBatteryInfo>();
     private AppSettings _settings;
@@ -56,7 +52,6 @@ public partial class MainWindow : Window
     {
         _settings = AppSettingsService.Load();
         InitializeComponent();
-        SetupTrayIcon();
 
         PillBorder.MouseLeftButtonDown += OnPillMouseLeftButtonDown;
         PillBorder.MouseMove += OnPillMouseMove;
@@ -89,6 +84,8 @@ public partial class MainWindow : Window
 
         var source = HwndSource.FromHwnd(_hwnd);
         source?.AddHook(WndProc);
+
+        SetupTrayIcon();
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -98,6 +95,13 @@ public partial class MainWindow : Window
             handled = true;
             return new IntPtr(MA_NOACTIVATE);
         }
+
+        if (_trayIcon is not null && _trayIcon.ProcessMessage(msg, wParam, lParam))
+        {
+            handled = true;
+            return IntPtr.Zero;
+        }
+
         return IntPtr.Zero;
     }
 
@@ -144,12 +148,9 @@ public partial class MainWindow : Window
         }
 
         // Clamp within virtual screen bounds
-        int vLeft = WinForms.SystemInformation.VirtualScreen.Left;
-        int vTop = WinForms.SystemInformation.VirtualScreen.Top;
-        int vRight = WinForms.SystemInformation.VirtualScreen.Right;
-        int vBottom = WinForms.SystemInformation.VirtualScreen.Bottom;
-        newX = Math.Clamp(newX, vLeft, Math.Max(vLeft, vRight - _lastPhysWidth));
-        newY = Math.Clamp(newY, vTop, Math.Max(vTop, vBottom - _lastPhysHeight));
+        var vScreen = TaskbarLocator.GetVirtualScreenBounds();
+        newX = Math.Clamp(newX, vScreen.Left, Math.Max(vScreen.Left, vScreen.Right - _lastPhysWidth));
+        newY = Math.Clamp(newY, vScreen.Top, Math.Max(vScreen.Top, vScreen.Bottom - _lastPhysHeight));
 
         _settings.UseCustomPosition = true;
         _settings.CustomX = newX;
@@ -185,10 +186,10 @@ public partial class MainWindow : Window
 
     private void OnPillMouseRightButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (_trayIcon?.ContextMenuStrip is not null)
+        if (_trayIcon is not null)
         {
-            var pos = WinForms.Cursor.Position;
-            _trayIcon.ContextMenuStrip.Show(pos);
+            var (x, y) = TaskbarLocator.GetCursorPhysicalPos();
+            _trayIcon.ShowContextMenu(x, y);
         }
         e.Handled = true;
     }
@@ -221,140 +222,88 @@ public partial class MainWindow : Window
 
     private void SetupTrayIcon()
     {
-        System.Drawing.Icon? icon = null;
+        Stream? iconStream = null;
         try
         {
             var streamInfo = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/app.ico"));
-            if (streamInfo is not null)
-                icon = new System.Drawing.Icon(streamInfo.Stream);
+            iconStream = streamInfo?.Stream;
         }
         catch
         {
-            icon = System.Drawing.SystemIcons.Application;
+            iconStream = null;
         }
 
-        _trayIcon = new WinForms.NotifyIcon
+        using (iconStream)
         {
-            Icon = icon ?? System.Drawing.SystemIcons.Application,
-            Text = "TaskbarBattery - 读取中...",
-            Visible = true
-        };
+            _trayIcon = new TrayIconService(_hwnd, iconStream, "TaskbarBattery - 读取中...");
+        }
 
-        _trayIcon.MouseDoubleClick += (_, e) =>
-        {
-            if (e.Button == WinForms.MouseButtons.Left)
-                LaunchAtkHubWithFeedback();
-        };
-
-        RebuildTrayMenu();
+        _trayIcon.LeftDoubleClick += LaunchAtkHubWithFeedback;
+        _trayIcon.MenuItemsProvider = BuildTrayMenuItems;
     }
 
-    private void RebuildTrayMenu()
+    private IReadOnlyList<TrayMenuItem> BuildTrayMenuItems()
     {
-        if (_trayIcon is null) return;
-
-        var menu = new WinForms.ContextMenuStrip();
+        var items = new List<TrayMenuItem>();
 
         if (_devices.Count == 0)
         {
-            var emptyItem = new WinForms.ToolStripMenuItem("未检测到 ATK/VXE/VGN 无线设备") { Enabled = false };
-            menu.Items.Add(emptyItem);
+            items.Add(TrayMenuItem.Command("未检测到 ATK/VXE/VGN 无线设备", enabled: false));
         }
         else
         {
             foreach (var d in _devices)
             {
-                var statusItem = new WinForms.ToolStripMenuItem(d.TooltipText.Replace(" · 单击唤起 ATK HUB", "")) { Enabled = false };
-                menu.Items.Add(statusItem);
+                items.Add(TrayMenuItem.Command(d.TooltipText.Replace(" · 单击唤起 ATK HUB", ""), enabled: false));
             }
         }
 
-        menu.Items.Add(new WinForms.ToolStripSeparator());
-
-        var launchHubItem = new WinForms.ToolStripMenuItem("打开 ATK HUB");
-        launchHubItem.Click += (_, _) => LaunchAtkHubWithFeedback();
-        menu.Items.Add(launchHubItem);
-
-        var refreshItem = new WinForms.ToolStripMenuItem("立即刷新电量");
-        refreshItem.Click += async (_, _) => await RefreshDevicesAsync();
-        menu.Items.Add(refreshItem);
-
-        var refetchImgItem = new WinForms.ToolStripMenuItem("重新拉取设备图片");
-        refetchImgItem.Click += async (_, _) =>
+        items.Add(TrayMenuItem.Separator());
+        items.Add(TrayMenuItem.Command("打开 ATK HUB", LaunchAtkHubWithFeedback));
+        items.Add(TrayMenuItem.Command("立即刷新电量", () => _ = RefreshDevicesAsync()));
+        items.Add(TrayMenuItem.Command("重新拉取设备图片", () =>
         {
             _imageService.ClearCache();
-            await RefreshDevicesAsync();
-        };
-        menu.Items.Add(refetchImgItem);
+            _ = RefreshDevicesAsync();
+        }));
 
-        menu.Items.Add(new WinForms.ToolStripSeparator());
-
-        _toggleTaskbarItem = new WinForms.ToolStripMenuItem("在任务栏显示")
+        items.Add(TrayMenuItem.Separator());
+        items.Add(TrayMenuItem.Command("在任务栏显示", () =>
         {
-            Checked = _taskbarEnabled,
-            CheckOnClick = true
-        };
-        _toggleTaskbarItem.Click += (_, _) =>
-        {
-            _taskbarEnabled = _toggleTaskbarItem.Checked;
+            _taskbarEnabled = !_taskbarEnabled;
             UpdateTaskbarPosition();
-        };
-        menu.Items.Add(_toggleTaskbarItem);
+        }, isChecked: _taskbarEnabled));
 
-        _lockPosItem = new WinForms.ToolStripMenuItem("锁定位置（禁止拖动）")
+        items.Add(TrayMenuItem.Command("锁定位置（禁止拖动）", () =>
         {
-            Checked = _settings.PositionLocked,
-            CheckOnClick = true
-        };
-        _lockPosItem.Click += (_, _) =>
-        {
-            _settings.PositionLocked = _lockPosItem.Checked;
+            _settings.PositionLocked = !_settings.PositionLocked;
             AppSettingsService.Save(_settings);
             RenderDevices();
-        };
-        menu.Items.Add(_lockPosItem);
+        }, isChecked: _settings.PositionLocked));
 
-        var resetPosItem = new WinForms.ToolStripMenuItem("重置为自动位置");
-        resetPosItem.Click += (_, _) =>
+        items.Add(TrayMenuItem.Command("重置为自动位置", () =>
         {
             _settings.UseCustomPosition = false;
             AppSettingsService.Save(_settings);
             UpdateTaskbarPosition();
-        };
-        menu.Items.Add(resetPosItem);
+        }));
 
-        _autoStartItem = new WinForms.ToolStripMenuItem("开机自动启动")
-        {
-            Checked = AutoStartService.IsEnabled(),
-            CheckOnClick = true
-        };
-        _autoStartItem.Click += (_, _) => AutoStartService.SetEnabled(_autoStartItem.Checked);
-        menu.Items.Add(_autoStartItem);
+        bool autoStartEnabled = AutoStartService.IsEnabled();
+        items.Add(TrayMenuItem.Command("开机自动启动", () => AutoStartService.SetEnabled(!autoStartEnabled), isChecked: autoStartEnabled));
+        items.Add(TrayMenuItem.Command("设置 ATK HUB 路径...", BrowseAtkHubPath));
+        items.Add(TrayMenuItem.Command("自定义图标文件夹...", OpenCustomIconsFolder));
 
-        var setHubPathItem = new WinForms.ToolStripMenuItem("设置 ATK HUB 路径...");
-        setHubPathItem.Click += (_, _) => BrowseAtkHubPath();
-        menu.Items.Add(setHubPathItem);
+        items.Add(TrayMenuItem.Separator());
+        items.Add(TrayMenuItem.Command("退出", () => System.Windows.Application.Current.Shutdown()));
 
-        var iconsDirItem = new WinForms.ToolStripMenuItem("自定义图标文件夹...");
-        iconsDirItem.Click += (_, _) => OpenCustomIconsFolder();
-        menu.Items.Add(iconsDirItem);
-
-        menu.Items.Add(new WinForms.ToolStripSeparator());
-
-        var exitItem = new WinForms.ToolStripMenuItem("退出");
-        exitItem.Click += (_, _) => System.Windows.Application.Current.Shutdown();
-        menu.Items.Add(exitItem);
-
-        var old = _trayIcon.ContextMenuStrip;
-        _trayIcon.ContextMenuStrip = menu;
-        old?.Dispose();
+        return items;
     }
 
     private void LaunchAtkHubWithFeedback()
     {
         if (!AtkHubLauncher.LaunchOrActivate(out string msg))
         {
-            _trayIcon?.ShowBalloonTip(3500, "TaskbarBattery", msg, WinForms.ToolTipIcon.Warning);
+            _trayIcon?.ShowBalloon("TaskbarBattery", msg, isWarning: true, timeoutMs: 3500);
         }
     }
 
@@ -379,7 +328,7 @@ public partial class MainWindow : Window
         {
             _settings.AtkHubExePath = dlg.FileName;
             AppSettingsService.Save(_settings);
-            _trayIcon?.ShowBalloonTip(2500, "TaskbarBattery", $"已保存 ATK HUB 路径：{dlg.FileName}", WinForms.ToolTipIcon.Info);
+            _trayIcon?.ShowBalloon("TaskbarBattery", $"已保存 ATK HUB 路径：{dlg.FileName}", isWarning: false, timeoutMs: 2500);
         }
     }
 
@@ -532,7 +481,7 @@ public partial class MainWindow : Window
 
         if (_devices.Count == 0)
         {
-            _trayIcon.Text = "TaskbarBattery - 未检测到设备";
+            _trayIcon.SetTooltip("TaskbarBattery - 未检测到设备");
         }
         else
         {
@@ -543,11 +492,8 @@ public partial class MainWindow : Window
                 if (d.IsCharging && !d.IsSleeping) val += "⚡";
                 return $"{tag} {val}";
             }));
-            string full = $"电量: {summary}";
-            _trayIcon.Text = full.Length > 63 ? full[..63] : full;
+            _trayIcon.SetTooltip($"电量: {summary}");
         }
-
-        RebuildTrayMenu();
     }
 
     private void UpdateTaskbarPosition()
@@ -596,12 +542,9 @@ public partial class MainWindow : Window
 
         if (_settings.UseCustomPosition)
         {
-            int vLeft = WinForms.SystemInformation.VirtualScreen.Left;
-            int vTop = WinForms.SystemInformation.VirtualScreen.Top;
-            int vRight = WinForms.SystemInformation.VirtualScreen.Right;
-            int vBottom = WinForms.SystemInformation.VirtualScreen.Bottom;
-            targetX = Math.Clamp(_settings.CustomX, vLeft, Math.Max(vLeft, vRight - physWidth));
-            targetY = Math.Clamp(_settings.CustomY, vTop, Math.Max(vTop, vBottom - placement.PhysicalHeight));
+            var vScreen = TaskbarLocator.GetVirtualScreenBounds();
+            targetX = Math.Clamp(_settings.CustomX, vScreen.Left, Math.Max(vScreen.Left, vScreen.Right - physWidth));
+            targetY = Math.Clamp(_settings.CustomY, vScreen.Top, Math.Max(vScreen.Top, vScreen.Bottom - placement.PhysicalHeight));
         }
 
         UpdateFloatingAppearance(targetY);
@@ -639,7 +582,6 @@ public partial class MainWindow : Window
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         if (_trayIcon is not null)
         {
-            _trayIcon.Visible = false;
             _trayIcon.Dispose();
             _trayIcon = null;
         }
